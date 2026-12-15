@@ -14,9 +14,13 @@
 
 ## Link sicuri (v0.38.0)
 
-- `ctaLinkSchema.to` e `contactForm.privacyPolicyUrl` accettano solo: un percorso del sito con un solo `/` iniziale (non `//` né `/\`), `#…`, `?…`, `http(s)://…`, `mailto:`, `tel:`. Rifiutati spazi e caratteri di controllo (il browser toglie tab e a capo: `/\t/x` diventerebbe `//x`).
+- `ctaLinkSchema.to` e `contactForm.privacyPolicyUrl` accettano solo: un percorso del sito con un solo `/` iniziale (non `//` né `/\`), `#…`, `?…`, `http(s)://…`, `mailto:`, `tel:`. Rifiutati i caratteri di controllo (il browser toglie tab e a capo: `/\t/x` diventerebbe `//x`); gli spazi interni vanno bene (`tel:+39 000 000 0000`).
 - `organization.mapUrl`, `youtubeGallery.subscribeChannelUrl` e l'URL YouTube di `sellMethod` accettano solo `http(s)://`: `.url()` da solo ammette anche `javascript:` e `data:`.
-- Cambio più stretto: un valore già salvato che non rispetta la regola non passa più la validazione. Prima di aggiornare il pin nel backend va controllato che nel database non ce ne siano.
+- Cambio più stretto: un valore già salvato che non rispetta la regola non passa più la validazione, e per le impostazioni `mergeSiteSettingsDefaults` lancia un errore su tutto il sito. Prima di aggiornare il pin nel backend va controllato che nel database non ce ne siano. Valori che prima passavano e ora no:
+  - `to` vuoto con l'etichetta piena (in `optionalCtaLinkSchema` l'etichetta e il `to` entrambi vuoti restano ammessi: la CTA si toglie);
+  - percorsi senza `/` iniziale (`contact`, `www.example.com`) e link protocol-relative (`//…`);
+  - `javascript:`, `data:`, `vbscript:` e ogni altro schema;
+  - in `mapUrl`, `subscribeChannelUrl` e URL YouTube: tutto ciò che non è `http(s)://`.
 
 ## FieldMeta.localeScope (v0.9.0)
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_SITE_SETTINGS_IT,
+  mergeSiteSettingsDefaults,
+  optionalCtaLinkSchema,
   PAGE_KEYS,
   PAGE_REGISTRY,
   contactFormSchema,
@@ -25,6 +27,7 @@ const UNSAFE = [
   '/\t/evil.example',
   '/\n/evil.example',
   'evil.example',
+  'contact',
   '',
 ]
 
@@ -38,6 +41,9 @@ const SAFE = [
   'http://example.com',
   'mailto:info@example.com',
   'tel:+390000000000',
+  'tel:+39 000 000 0000',
+  'mailto:info@example.com?subject=Richiesta info',
+  'HTTPS://example.com',
 ]
 
 describe('isSafeHref', () => {
@@ -62,6 +68,27 @@ describe('href fields use the safe href rule', () => {
     expect(url.safeParse('//evil.example').success).toBe(false)
     expect(url.safeParse('/privacy-policy').success).toBe(true)
     expect(url.safeParse(undefined).success).toBe(true)
+  })
+})
+
+describe('paths used by the consumers', () => {
+  it('optionalCtaLinkSchema (hero, splits): trims, drops empty, rejects unsafe', () => {
+    expect(optionalCtaLinkSchema.safeParse({ label: 'X', to: ' javascript:alert(1)' }).success).toBe(false)
+    expect(optionalCtaLinkSchema.safeParse({ label: 'X', to: '//evil.example' }).success).toBe(false)
+    expect(optionalCtaLinkSchema.parse({ label: '', to: '' })).toBeUndefined()
+    expect(optionalCtaLinkSchema.safeParse({ label: 'X', to: '' }).success).toBe(false)
+    expect(optionalCtaLinkSchema.parse({ label: 'X', to: ' /contact ' })).toEqual({ label: 'X', to: '/contact' })
+  })
+
+  it('mergeSiteSettingsDefaults (backend settings read) rejects an unsafe privacy link', () => {
+    expect(() =>
+      mergeSiteSettingsDefaults({ contactForm: { privacyPolicyUrl: '//evil.example' } }),
+    ).toThrow()
+    expect(() => mergeSiteSettingsDefaults({ contactForm: { privacyPolicyUrl: '' } })).not.toThrow()
+    expect(
+      mergeSiteSettingsDefaults({ contactForm: { privacyPolicyUrl: '/privacy-policy' } }).contactForm
+        .privacyPolicyUrl,
+    ).toBe('/privacy-policy')
   })
 })
 

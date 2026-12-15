@@ -4051,11 +4051,11 @@ var optionalMediaIdSchema = external_exports.preprocess(
   external_exports.string().uuid().optional()
 );
 var SAFE_HREF_PREFIX = /^(?:\/(?![/\\])|#|\?|https?:\/\/|mailto:|tel:)/i;
-var HREF_FORBIDDEN_CHARS = /[\u0000-\u0020\u007f]/;
+var HREF_FORBIDDEN_CHARS = /[\u0000-\u001f\u007f]/;
 function isSafeHref(value) {
   return SAFE_HREF_PREFIX.test(value) && !HREF_FORBIDDEN_CHARS.test(value);
 }
-var SAFE_HREF_MESSAGE = "Link non valido: usa un percorso del sito (/\u2026), #\u2026, https://\u2026, mailto: o tel:";
+var SAFE_HREF_MESSAGE = "Link non valido: usa un percorso del sito (/\u2026), #\u2026, ?\u2026, https://\u2026, mailto: o tel:";
 function isHttpUrl(value) {
   try {
     const { protocol } = new URL(value);

@@ -4,7 +4,7 @@ import { z, ZodTypeAny } from 'zod';
 /** Empty string / null from forms → omitted; otherwise must be a UUID. */
 declare const optionalMediaIdSchema: z.ZodEffects<z.ZodOptional<z.ZodString>, string | undefined, unknown>;
 declare function isSafeHref(value: string): boolean;
-declare const SAFE_HREF_MESSAGE = "Link non valido: usa un percorso del sito (/\u2026), #\u2026, https://\u2026, mailto: o tel:";
+declare const SAFE_HREF_MESSAGE = "Link non valido: usa un percorso del sito (/\u2026), #\u2026, ?\u2026, https://\u2026, mailto: o tel:";
 /** Absolute URL limited to http(s): `.url()` alone also accepts `javascript:` and `data:`. */
 declare function isHttpUrl(value: string): boolean;
 declare const HTTP_URL_MESSAGE = "URL non valido: deve iniziare con https:// o http://";

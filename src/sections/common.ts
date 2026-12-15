@@ -9,19 +9,20 @@ export const optionalMediaIdSchema = z.preprocess(
 /**
  * Allowed link targets for CMS hrefs: a site path with a single leading `/`
  * (not `//` or `/\`, which browsers treat as another host), `#…`, `?…`,
- * `http(s)://`, `mailto:` or `tel:`. Control characters and whitespace are refused
- * because browsers strip tabs and newlines inside URLs (`/\t/evil` → `//evil`).
+ * `http(s)://`, `mailto:` or `tel:`. Control characters are refused because browsers
+ * strip tabs and newlines inside URLs (`/\t/evil` → `//evil`); inner spaces are fine
+ * (encoded as %20), a leading space already fails the prefix.
  */
 const SAFE_HREF_PREFIX = /^(?:\/(?![/\\])|#|\?|https?:\/\/|mailto:|tel:)/i
 // eslint-disable-next-line no-control-regex
-const HREF_FORBIDDEN_CHARS = /[\u0000-\u0020\u007f]/
+const HREF_FORBIDDEN_CHARS = /[\u0000-\u001f\u007f]/
 
 export function isSafeHref(value: string): boolean {
   return SAFE_HREF_PREFIX.test(value) && !HREF_FORBIDDEN_CHARS.test(value)
 }
 
 export const SAFE_HREF_MESSAGE =
-  'Link non valido: usa un percorso del sito (/…), #…, https://…, mailto: o tel:'
+  'Link non valido: usa un percorso del sito (/…), #…, ?…, https://…, mailto: o tel:'
 
 /** Absolute URL limited to http(s): `.url()` alone also accepts `javascript:` and `data:`. */
 export function isHttpUrl(value: string): boolean {
