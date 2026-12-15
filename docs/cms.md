@@ -20,6 +20,7 @@
   - `to` vuoto con l'etichetta piena (in `optionalCtaLinkSchema` l'etichetta e il `to` entrambi vuoti restano ammessi: la CTA si toglie);
   - percorsi senza `/` iniziale (`contact`, `www.example.com`) e link protocol-relative (`//…`);
   - `javascript:`, `data:`, `vbscript:` e ogni altro schema;
+  - spazio iniziale nel `to` di una CTA obbligatoria (le CTA opzionali fanno il trim) e `privacyPolicyUrl` fatto di soli spazi;
   - in `mapUrl`, `subscribeChannelUrl` e URL YouTube: tutto ciò che non è `http(s)://`.
 
 ## FieldMeta.localeScope (v0.9.0)
