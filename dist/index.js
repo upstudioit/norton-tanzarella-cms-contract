@@ -4050,9 +4050,24 @@ var optionalMediaIdSchema = external_exports.preprocess(
   (val) => val === "" || val === null ? void 0 : val,
   external_exports.string().uuid().optional()
 );
+var SAFE_HREF_PREFIX = /^(?:\/(?![/\\])|#|\?|https?:\/\/|mailto:|tel:)/i;
+var HREF_FORBIDDEN_CHARS = /[\u0000-\u0020\u007f]/;
+function isSafeHref(value) {
+  return SAFE_HREF_PREFIX.test(value) && !HREF_FORBIDDEN_CHARS.test(value);
+}
+var SAFE_HREF_MESSAGE = "Link non valido: usa un percorso del sito (/\u2026), #\u2026, https://\u2026, mailto: o tel:";
+function isHttpUrl(value) {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === "https:" || protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+var HTTP_URL_MESSAGE = "URL non valido: deve iniziare con https:// o http://";
 var ctaLinkSchema = external_exports.object({
   label: external_exports.string().max(40).describe("Etichetta"),
-  to: external_exports.string().max(200).describe("Destinazione")
+  to: external_exports.string().max(200).refine(isSafeHref, SAFE_HREF_MESSAGE).describe("Destinazione")
 }).describe("Link CTA");
 var optionalCtaLinkSchema = external_exports.preprocess((val) => {
   if (val == null || val === "") return void 0;
@@ -4592,7 +4607,7 @@ var youtubeGalleryContentSchema = external_exports.object({
   playlistId: youtubePlaylistIdSchema.describe("ID playlist YouTube"),
   pageSize: external_exports.number().int().min(1).max(50).default(15).describe("Video per pagina"),
   columns: external_exports.number().int().min(1).max(4).default(3).describe("Colonne griglia"),
-  subscribeChannelUrl: external_exports.string().url().max(500).describe("URL canale YouTube"),
+  subscribeChannelUrl: external_exports.string().url().max(500).refine(isHttpUrl, HTTP_URL_MESSAGE).describe("URL canale YouTube"),
   subscribeLabel: external_exports.string().max(80).describe("Testo pulsante subscribe")
 });
 var googleReviewsContentSchema = external_exports.object({
@@ -4636,6 +4651,7 @@ var sellHeroContentSchema = external_exports.object({
 var youtubeWatchUrlSchema = external_exports.string().max(500).url().refine(
   (value) => {
     try {
+      if (!isHttpUrl(value)) return false;
       const host = new URL(value).hostname.replace(/^www\./, "");
       return host === "youtube.com" || host === "youtu.be" || host === "m.youtube.com";
     } catch {
@@ -5372,7 +5388,7 @@ var organizationSchema = external_exports.object({
     latitude: external_exports.number().min(-90).max(90).describe("Latitudine"),
     longitude: external_exports.number().min(-180).max(180).describe("Longitudine")
   }).describe("Coordinate"),
-  mapUrl: external_exports.string().url().max(500).optional().describe("Link mappa (es. Google Maps). Se vuoto viene generato dalle coordinate."),
+  mapUrl: external_exports.string().url().max(500).refine(isHttpUrl, HTTP_URL_MESSAGE).optional().describe("Link mappa (es. Google Maps). Se vuoto viene generato dalle coordinate."),
   openingHours: external_exports.array(openingHoursSchema).min(1).max(14).describe("Orari")
 }).describe("Organizzazione").superRefine((data, ctx) => {
   for (const issue of validateOpeningHours(data.openingHours)) {
@@ -5387,7 +5403,7 @@ var contactFormSchema = external_exports.object({
   enabled: external_exports.boolean().describe("Modulo attivo"),
   leadRecipientEmail: external_exports.string().email().max(320).optional().describe("Email destinatario lead"),
   privacyConsentText: external_exports.string().max(2e3).optional().describe("Testo consenso privacy (obbligatorio)"),
-  privacyPolicyUrl: external_exports.string().max(500).optional().describe("Link informativa privacy (es. /privacy-policy)"),
+  privacyPolicyUrl: external_exports.string().max(500).refine(isSafeHref, SAFE_HREF_MESSAGE).optional().describe("Link informativa privacy (es. /privacy-policy)"),
   marketingConsentEnabled: external_exports.boolean().describe("Mostra consenso marketing (facoltativo)"),
   marketingConsentText: external_exports.string().max(2e3).optional().describe("Testo consenso marketing"),
   phoneFieldEnabled: external_exports.boolean().describe("Mostra campo telefono"),
@@ -7306,6 +7322,7 @@ export {
   FONT_SANS_WHITELIST,
   FONT_WHITELIST,
   FOOTER_NAV_PATHS,
+  HTTP_URL_MESSAGE,
   LEGACY_NAV_PATH_MAP,
   LEGACY_PROPERTY_FINDER_TITLES,
   LEGAL_LINK_PATHS,
@@ -7317,6 +7334,7 @@ export {
   PERFORMANCE_SELL_HERO_TITLES,
   QUESTIONNAIRE_COLUMNS_LABELS_IT,
   QUESTIONNAIRE_FIELD_TYPE_LABELS_IT,
+  SAFE_HREF_MESSAGE,
   SECTION_TYPE_LABELS_IT,
   SOCIAL_PLATFORMS,
   SOCIAL_PLATFORM_IDS,
@@ -7370,8 +7388,10 @@ export {
   hexColorSchema,
   imageSlideshowContentSchema,
   imageSlideshowItemSchema,
+  isHttpUrl,
   isLegacySellWithUsDocument,
   isPageKey,
+  isSafeHref,
   itineraryContentSchema,
   itineraryItemSchema,
   layoutSettingsSchema,

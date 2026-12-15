@@ -1,4 +1,4 @@
-# CMS — Contratto v0.34.0
+# CMS — Contratto v0.38.0
 
 ## Export
 
@@ -10,6 +10,13 @@
 - `questionnaireSchema`, `mergeQuestionnaireDefaults`, `DEFAULT_QUESTIONNAIRE_IT|EN`
 - `extractLegacyStatementQuestionnaire`, `stripStatementQuestionnaire`
 - `migrateSellWithUsPage`, `isLegacySellWithUsDocument`
+- `isSafeHref`, `isHttpUrl`, `SAFE_HREF_MESSAGE`, `HTTP_URL_MESSAGE` (v0.38.0)
+
+## Link sicuri (v0.38.0)
+
+- `ctaLinkSchema.to` e `contactForm.privacyPolicyUrl` accettano solo: un percorso del sito con un solo `/` iniziale (non `//` né `/\`), `#…`, `?…`, `http(s)://…`, `mailto:`, `tel:`. Rifiutati spazi e caratteri di controllo (il browser toglie tab e a capo: `/\t/x` diventerebbe `//x`).
+- `organization.mapUrl`, `youtubeGallery.subscribeChannelUrl` e l'URL YouTube di `sellMethod` accettano solo `http(s)://`: `.url()` da solo ammette anche `javascript:` e `data:`.
+- Cambio più stretto: un valore già salvato che non rispetta la regola non passa più la validazione. Prima di aggiornare il pin nel backend va controllato che nel database non ce ne siano.
 
 ## FieldMeta.localeScope (v0.9.0)
 

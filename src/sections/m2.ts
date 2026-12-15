@@ -1,5 +1,10 @@
 import { z } from 'zod'
-import { optionalCtaLinkSchema, optionalMediaIdSchema } from './common.js'
+import {
+  HTTP_URL_MESSAGE,
+  isHttpUrl,
+  optionalCtaLinkSchema,
+  optionalMediaIdSchema,
+} from './common.js'
 
 export const pageHeaderContentSchema = z.object({
   title: z.string().max(80).describe('Titolo'),
@@ -122,7 +127,12 @@ export const youtubeGalleryContentSchema = z.object({
   playlistId: youtubePlaylistIdSchema.describe('ID playlist YouTube'),
   pageSize: z.number().int().min(1).max(50).default(15).describe('Video per pagina'),
   columns: z.number().int().min(1).max(4).default(3).describe('Colonne griglia'),
-  subscribeChannelUrl: z.string().url().max(500).describe('URL canale YouTube'),
+  subscribeChannelUrl: z
+    .string()
+    .url()
+    .max(500)
+    .refine(isHttpUrl, HTTP_URL_MESSAGE)
+    .describe('URL canale YouTube'),
   subscribeLabel: z.string().max(80).describe('Testo pulsante subscribe'),
 })
 
@@ -194,6 +204,7 @@ const youtubeWatchUrlSchema = z
   .refine(
     (value) => {
       try {
+        if (!isHttpUrl(value)) return false
         const host = new URL(value).hostname.replace(/^www\./, '')
         return host === 'youtube.com' || host === 'youtu.be' || host === 'm.youtube.com'
       } catch {

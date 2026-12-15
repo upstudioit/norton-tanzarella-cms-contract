@@ -3,9 +3,14 @@ import { z, ZodTypeAny } from 'zod';
 
 /** Empty string / null from forms → omitted; otherwise must be a UUID. */
 declare const optionalMediaIdSchema: z.ZodEffects<z.ZodOptional<z.ZodString>, string | undefined, unknown>;
+declare function isSafeHref(value: string): boolean;
+declare const SAFE_HREF_MESSAGE = "Link non valido: usa un percorso del sito (/\u2026), #\u2026, https://\u2026, mailto: o tel:";
+/** Absolute URL limited to http(s): `.url()` alone also accepts `javascript:` and `data:`. */
+declare function isHttpUrl(value: string): boolean;
+declare const HTTP_URL_MESSAGE = "URL non valido: deve iniziare con https:// o http://";
 declare const ctaLinkSchema: z.ZodObject<{
     label: z.ZodString;
-    to: z.ZodString;
+    to: z.ZodEffects<z.ZodString, string, string>;
 }, "strip", z.ZodTypeAny, {
     label: string;
     to: string;
@@ -19,7 +24,7 @@ declare const ctaLinkSchema: z.ZodObject<{
  */
 declare const optionalCtaLinkSchema: z.ZodEffects<z.ZodOptional<z.ZodObject<{
     label: z.ZodString;
-    to: z.ZodString;
+    to: z.ZodEffects<z.ZodString, string, string>;
 }, "strip", z.ZodTypeAny, {
     label: string;
     to: string;
@@ -990,7 +995,7 @@ declare const heroContentSchema: z.ZodObject<{
     subtitle: z.ZodOptional<z.ZodString>;
     cta: z.ZodEffects<z.ZodOptional<z.ZodObject<{
         label: z.ZodString;
-        to: z.ZodString;
+        to: z.ZodEffects<z.ZodString, string, string>;
     }, "strip", z.ZodTypeAny, {
         label: string;
         to: string;
@@ -1063,7 +1068,7 @@ declare const ctaContentSchema: z.ZodObject<{
     description: z.ZodOptional<z.ZodString>;
     button: z.ZodObject<{
         label: z.ZodString;
-        to: z.ZodString;
+        to: z.ZodEffects<z.ZodString, string, string>;
     }, "strip", z.ZodTypeAny, {
         label: string;
         to: string;
@@ -1204,7 +1209,7 @@ declare const aboutTeaserContentSchema: z.ZodObject<{
     body: z.ZodString;
     button: z.ZodObject<{
         label: z.ZodString;
-        to: z.ZodString;
+        to: z.ZodEffects<z.ZodString, string, string>;
     }, "strip", z.ZodTypeAny, {
         label: string;
         to: string;
@@ -1283,7 +1288,7 @@ declare const splitContentSchema: z.ZodObject<{
     reverse: z.ZodOptional<z.ZodBoolean>;
     button: z.ZodEffects<z.ZodOptional<z.ZodObject<{
         label: z.ZodString;
-        to: z.ZodString;
+        to: z.ZodEffects<z.ZodString, string, string>;
     }, "strip", z.ZodTypeAny, {
         label: string;
         to: string;
@@ -1523,7 +1528,7 @@ declare const youtubeGalleryContentSchema: z.ZodObject<{
     playlistId: z.ZodString;
     pageSize: z.ZodDefault<z.ZodNumber>;
     columns: z.ZodDefault<z.ZodNumber>;
-    subscribeChannelUrl: z.ZodString;
+    subscribeChannelUrl: z.ZodEffects<z.ZodString, string, string>;
     subscribeLabel: z.ZodString;
 }, "strip", z.ZodTypeAny, {
     columns: number;
@@ -1994,7 +1999,7 @@ declare const sectionContentByType: {
         subtitle: zod.ZodOptional<zod.ZodString>;
         cta: zod.ZodEffects<zod.ZodOptional<zod.ZodObject<{
             label: zod.ZodString;
-            to: zod.ZodString;
+            to: zod.ZodEffects<zod.ZodString, string, string>;
         }, "strip", zod.ZodTypeAny, {
             label: string;
             to: string;
@@ -2067,7 +2072,7 @@ declare const sectionContentByType: {
         description: zod.ZodOptional<zod.ZodString>;
         button: zod.ZodObject<{
             label: zod.ZodString;
-            to: zod.ZodString;
+            to: zod.ZodEffects<zod.ZodString, string, string>;
         }, "strip", zod.ZodTypeAny, {
             label: string;
             to: string;
@@ -2228,7 +2233,7 @@ declare const sectionContentByType: {
         reverse: zod.ZodOptional<zod.ZodBoolean>;
         button: zod.ZodEffects<zod.ZodOptional<zod.ZodObject<{
             label: zod.ZodString;
-            to: zod.ZodString;
+            to: zod.ZodEffects<zod.ZodString, string, string>;
         }, "strip", zod.ZodTypeAny, {
             label: string;
             to: string;
@@ -2431,7 +2436,7 @@ declare const sectionContentByType: {
         playlistId: zod.ZodString;
         pageSize: zod.ZodDefault<zod.ZodNumber>;
         columns: zod.ZodDefault<zod.ZodNumber>;
-        subscribeChannelUrl: zod.ZodString;
+        subscribeChannelUrl: zod.ZodEffects<zod.ZodString, string, string>;
         subscribeLabel: zod.ZodString;
     }, "strip", zod.ZodTypeAny, {
         columns: number;
@@ -2467,7 +2472,7 @@ declare const sectionContentByType: {
         body: zod.ZodString;
         button: zod.ZodObject<{
             label: zod.ZodString;
-            to: zod.ZodString;
+            to: zod.ZodEffects<zod.ZodString, string, string>;
         }, "strip", zod.ZodTypeAny, {
             label: string;
             to: string;
@@ -4144,7 +4149,7 @@ declare const organizationSchema: z.ZodEffects<z.ZodObject<{
         latitude: number;
         longitude: number;
     }>;
-    mapUrl: z.ZodOptional<z.ZodString>;
+    mapUrl: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
     openingHours: z.ZodArray<z.ZodObject<{
         dayOfWeek: z.ZodEnum<["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "PublicHolidays"]>;
         opens: z.ZodString;
@@ -4254,7 +4259,7 @@ declare const contactFormSchema: z.ZodEffects<z.ZodObject<{
     enabled: z.ZodBoolean;
     leadRecipientEmail: z.ZodOptional<z.ZodString>;
     privacyConsentText: z.ZodOptional<z.ZodString>;
-    privacyPolicyUrl: z.ZodOptional<z.ZodString>;
+    privacyPolicyUrl: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
     marketingConsentEnabled: z.ZodBoolean;
     marketingConsentText: z.ZodOptional<z.ZodString>;
     phoneFieldEnabled: z.ZodBoolean;
@@ -4430,7 +4435,7 @@ declare const contactSettingsSchema: z.ZodObject<{
             latitude: number;
             longitude: number;
         }>;
-        mapUrl: z.ZodOptional<z.ZodString>;
+        mapUrl: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
         openingHours: z.ZodArray<z.ZodObject<{
             dayOfWeek: z.ZodEnum<["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "PublicHolidays"]>;
             opens: z.ZodString;
@@ -4540,7 +4545,7 @@ declare const contactSettingsSchema: z.ZodObject<{
         enabled: z.ZodBoolean;
         leadRecipientEmail: z.ZodOptional<z.ZodString>;
         privacyConsentText: z.ZodOptional<z.ZodString>;
-        privacyPolicyUrl: z.ZodOptional<z.ZodString>;
+        privacyPolicyUrl: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
         marketingConsentEnabled: z.ZodBoolean;
         marketingConsentText: z.ZodOptional<z.ZodString>;
         phoneFieldEnabled: z.ZodBoolean;
@@ -5548,7 +5553,7 @@ declare const siteSettingsSchema: z.ZodObject<{
             latitude: number;
             longitude: number;
         }>;
-        mapUrl: z.ZodOptional<z.ZodString>;
+        mapUrl: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
         openingHours: z.ZodArray<z.ZodObject<{
             dayOfWeek: z.ZodEnum<["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "PublicHolidays"]>;
             opens: z.ZodString;
@@ -5658,7 +5663,7 @@ declare const siteSettingsSchema: z.ZodObject<{
         enabled: z.ZodBoolean;
         leadRecipientEmail: z.ZodOptional<z.ZodString>;
         privacyConsentText: z.ZodOptional<z.ZodString>;
-        privacyPolicyUrl: z.ZodOptional<z.ZodString>;
+        privacyPolicyUrl: z.ZodOptional<z.ZodEffects<z.ZodString, string, string>>;
         marketingConsentEnabled: z.ZodBoolean;
         marketingConsentText: z.ZodOptional<z.ZodString>;
         phoneFieldEnabled: z.ZodBoolean;
@@ -6425,4 +6430,4 @@ type FieldMeta = {
 };
 declare function zodToFieldMeta(schema: ZodTypeAny, key?: string): FieldMeta[];
 
-export { type AboutTeaserContent, type BrandFooterVisibility, type BrandingColors, type BrandingLogos, type BrandingTypography, type CategoryGridContent, type CategoryGridItem, type CmsNavLink, type CmsPageDocument, type CmsSection, type ContactSettings, DAY_OF_WEEK_LABELS_IT, DEFAULT_BRANDING_COLORS, DEFAULT_BRANDING_SCALARS, DEFAULT_BRANDING_TYPOGRAPHY, DEFAULT_BRAND_FOOTER_VISIBILITY, DEFAULT_CONTACT_SETTINGS_IT, DEFAULT_LAYOUT_SETTINGS_IT, DEFAULT_OPENING_HOURS_IT, DEFAULT_PROPERTY_WATERMARK, DEFAULT_QUESTIONNAIRE_EN, DEFAULT_QUESTIONNAIRE_IT, DEFAULT_SITE_MAINTENANCE, DEFAULT_SITE_MENU_SETTINGS_EN, DEFAULT_SITE_MENU_SETTINGS_IT, DEFAULT_SITE_SETTINGS_IT, type DayOfWeek, type DaySchedule, type DayScheduleGroup, type DestinationItem, type DestinationsContent, EDITOR_DAY_ORDER, FEATURED_COLLECTION_MODE_LABELS_IT, FONT_HEADING_WHITELIST, FONT_SANS_WHITELIST, FONT_WHITELIST, FOOTER_NAV_PATHS, type FieldMeta, type FontHeading, type FontSans, type FooterNavPath, type GoogleReviewsContent, type ImageSlideshowContent, type ImageSlideshowItem, type ItineraryContent, type ItineraryItem, LEGACY_NAV_PATH_MAP, LEGACY_PROPERTY_FINDER_TITLES, LEGAL_LINK_PATHS, LEGAL_POLICY_SOURCE_LABELS_IT, LOGO_SLOTS, type LayoutSettings, type LegalLinkPath, type LegalNavLink, type LocaleScope, type LogoSlot, type LogoSlotConfig, MAIN_NAV_PATHS, type MainNavLink, type MainNavPath, type OpeningHoursEntry, type OpeningHoursValidationIssue, PAGE_KEYS, PAGE_REGISTRY, PERFORMANCE_SELL_HERO_TITLES, type PageKey, type PageRegistryEntry, type PropertyWatermark, QUESTIONNAIRE_COLUMNS_LABELS_IT, QUESTIONNAIRE_FIELD_TYPE_LABELS_IT, type QuestionnaireContent, type QuestionnaireField, type QuestionnaireFieldOption, type QuestionnaireStep, SECTION_TYPE_LABELS_IT, SOCIAL_PLATFORMS, SOCIAL_PLATFORM_IDS, SOCIAL_PLATFORM_LABELS_IT, type SectionType, type SellHeroContent, type SellMethodContent, type SettingsScalars, type SiteMaintenance, type SiteMenuSettings, type SiteSettings, type SocialLink, type SocialPlatform, type SocialReachContent, type SocialReachItem, type StatementContent, type StickySplitItem, type StickySplitsContent, type TimeSlot, type ValuationLeadContent, WEEKDAY_ORDER, type YoutubeGalleryContent, aboutTeaserContentSchema, brandFooterVisibilitySchema, brandSchema, brandingColorsSchema, brandingLogosSchema, brandingTypographySchema, buildHomeQuestionnaireDefaults, categoryGridContentSchema, categoryGridItemSchema, cmsNavLinkSchema, cmsPageDocumentSchema, cmsSectionSchema, cmsSeoSchema, collectBrandingMediaIds, collectLogoMediaIds, collectMenuMediaIds, collectPageMediaIds, collectPropertyWatermarkMediaIds, contactFormSchema, contactSettingsSchema, cssVarsToStyleText, ctaContentSchema, ctaLinkSchema, dayOfWeekSchema, destinationItemSchema, destinationsContentSchema, enumLabelIt, extractLegacyStatementQuestionnaire, faqContentSchema, featureItemSchema, featuredCollectionContentSchema, featuresContentSchema, flattenDaySchedules, fontSansCssValue, footerColumnSchema, footerSchema, getM1PageKeys, getM2PageKeys, getM3PageKeys, googleReviewsContentSchema, groupConsecutiveSchedules, groupOpeningHoursByDay, headerCtaSchema, headerSecondaryCtaSchema, heroContentSchema, hexColorSchema, imageSlideshowContentSchema, imageSlideshowItemSchema, isLegacySellWithUsDocument, isPageKey, itineraryContentSchema, itineraryItemSchema, layoutSettingsSchema, legalNavLinkSchema, legalPolicyContentSchema, logoAltSchema, logoSlotSchema, mainNavLinkSchema, maintenanceSchema, mergeOpeningHoursNotes, mergeQuestionnaireDefaults, mergeSharedOrganization, mergeSiteSettingsDefaults, migratePropertyFinderBriefing, migratePropertyFinderPage, migrateSellWithUsPage, migrateSellWithUsPerformanceCopy, migrateSplitsToStickySplits, migrateStatementQuestionnaire, normalizeNavPath, normalizeSettingsScalars, openingHoursSchema, optionalCtaLinkSchema, optionalIconKeySchema, optionalMediaIdSchema, organizationSchema, pageHeaderContentSchema, parseSectionContent, propertyWatermarkSchema, questionnaireFieldOptionSchema, questionnaireFieldSchema, questionnaireSchema, questionnaireStepSchema, richTextContentSchema, scalarsToCssVars, sectionContentByType, sellHeroContentSchema, sellMethodContentSchema, settingsScalarsSchema, siteMenuSettingsSchema, siteSettingsSchema, socialLinkSchema, socialPlatformIcon, socialPlatformIconSlug, socialPlatformLabelIt, socialReachContentSchema, socialReachItemSchema, splitContentSchema, statementContentSchema, statsContentSchema, stickySplitItemSchema, stickySplitsContentSchema, stripStatementQuestionnaire, teamContentSchema, testimonialsContentSchema, validateOpeningHours, valuationLeadContentSchema, youtubeGalleryContentSchema, zodToFieldMeta };
+export { type AboutTeaserContent, type BrandFooterVisibility, type BrandingColors, type BrandingLogos, type BrandingTypography, type CategoryGridContent, type CategoryGridItem, type CmsNavLink, type CmsPageDocument, type CmsSection, type ContactSettings, DAY_OF_WEEK_LABELS_IT, DEFAULT_BRANDING_COLORS, DEFAULT_BRANDING_SCALARS, DEFAULT_BRANDING_TYPOGRAPHY, DEFAULT_BRAND_FOOTER_VISIBILITY, DEFAULT_CONTACT_SETTINGS_IT, DEFAULT_LAYOUT_SETTINGS_IT, DEFAULT_OPENING_HOURS_IT, DEFAULT_PROPERTY_WATERMARK, DEFAULT_QUESTIONNAIRE_EN, DEFAULT_QUESTIONNAIRE_IT, DEFAULT_SITE_MAINTENANCE, DEFAULT_SITE_MENU_SETTINGS_EN, DEFAULT_SITE_MENU_SETTINGS_IT, DEFAULT_SITE_SETTINGS_IT, type DayOfWeek, type DaySchedule, type DayScheduleGroup, type DestinationItem, type DestinationsContent, EDITOR_DAY_ORDER, FEATURED_COLLECTION_MODE_LABELS_IT, FONT_HEADING_WHITELIST, FONT_SANS_WHITELIST, FONT_WHITELIST, FOOTER_NAV_PATHS, type FieldMeta, type FontHeading, type FontSans, type FooterNavPath, type GoogleReviewsContent, HTTP_URL_MESSAGE, type ImageSlideshowContent, type ImageSlideshowItem, type ItineraryContent, type ItineraryItem, LEGACY_NAV_PATH_MAP, LEGACY_PROPERTY_FINDER_TITLES, LEGAL_LINK_PATHS, LEGAL_POLICY_SOURCE_LABELS_IT, LOGO_SLOTS, type LayoutSettings, type LegalLinkPath, type LegalNavLink, type LocaleScope, type LogoSlot, type LogoSlotConfig, MAIN_NAV_PATHS, type MainNavLink, type MainNavPath, type OpeningHoursEntry, type OpeningHoursValidationIssue, PAGE_KEYS, PAGE_REGISTRY, PERFORMANCE_SELL_HERO_TITLES, type PageKey, type PageRegistryEntry, type PropertyWatermark, QUESTIONNAIRE_COLUMNS_LABELS_IT, QUESTIONNAIRE_FIELD_TYPE_LABELS_IT, type QuestionnaireContent, type QuestionnaireField, type QuestionnaireFieldOption, type QuestionnaireStep, SAFE_HREF_MESSAGE, SECTION_TYPE_LABELS_IT, SOCIAL_PLATFORMS, SOCIAL_PLATFORM_IDS, SOCIAL_PLATFORM_LABELS_IT, type SectionType, type SellHeroContent, type SellMethodContent, type SettingsScalars, type SiteMaintenance, type SiteMenuSettings, type SiteSettings, type SocialLink, type SocialPlatform, type SocialReachContent, type SocialReachItem, type StatementContent, type StickySplitItem, type StickySplitsContent, type TimeSlot, type ValuationLeadContent, WEEKDAY_ORDER, type YoutubeGalleryContent, aboutTeaserContentSchema, brandFooterVisibilitySchema, brandSchema, brandingColorsSchema, brandingLogosSchema, brandingTypographySchema, buildHomeQuestionnaireDefaults, categoryGridContentSchema, categoryGridItemSchema, cmsNavLinkSchema, cmsPageDocumentSchema, cmsSectionSchema, cmsSeoSchema, collectBrandingMediaIds, collectLogoMediaIds, collectMenuMediaIds, collectPageMediaIds, collectPropertyWatermarkMediaIds, contactFormSchema, contactSettingsSchema, cssVarsToStyleText, ctaContentSchema, ctaLinkSchema, dayOfWeekSchema, destinationItemSchema, destinationsContentSchema, enumLabelIt, extractLegacyStatementQuestionnaire, faqContentSchema, featureItemSchema, featuredCollectionContentSchema, featuresContentSchema, flattenDaySchedules, fontSansCssValue, footerColumnSchema, footerSchema, getM1PageKeys, getM2PageKeys, getM3PageKeys, googleReviewsContentSchema, groupConsecutiveSchedules, groupOpeningHoursByDay, headerCtaSchema, headerSecondaryCtaSchema, heroContentSchema, hexColorSchema, imageSlideshowContentSchema, imageSlideshowItemSchema, isHttpUrl, isLegacySellWithUsDocument, isPageKey, isSafeHref, itineraryContentSchema, itineraryItemSchema, layoutSettingsSchema, legalNavLinkSchema, legalPolicyContentSchema, logoAltSchema, logoSlotSchema, mainNavLinkSchema, maintenanceSchema, mergeOpeningHoursNotes, mergeQuestionnaireDefaults, mergeSharedOrganization, mergeSiteSettingsDefaults, migratePropertyFinderBriefing, migratePropertyFinderPage, migrateSellWithUsPage, migrateSellWithUsPerformanceCopy, migrateSplitsToStickySplits, migrateStatementQuestionnaire, normalizeNavPath, normalizeSettingsScalars, openingHoursSchema, optionalCtaLinkSchema, optionalIconKeySchema, optionalMediaIdSchema, organizationSchema, pageHeaderContentSchema, parseSectionContent, propertyWatermarkSchema, questionnaireFieldOptionSchema, questionnaireFieldSchema, questionnaireSchema, questionnaireStepSchema, richTextContentSchema, scalarsToCssVars, sectionContentByType, sellHeroContentSchema, sellMethodContentSchema, settingsScalarsSchema, siteMenuSettingsSchema, siteSettingsSchema, socialLinkSchema, socialPlatformIcon, socialPlatformIconSlug, socialPlatformLabelIt, socialReachContentSchema, socialReachItemSchema, splitContentSchema, statementContentSchema, statsContentSchema, stickySplitItemSchema, stickySplitsContentSchema, stripStatementQuestionnaire, teamContentSchema, testimonialsContentSchema, validateOpeningHours, valuationLeadContentSchema, youtubeGalleryContentSchema, zodToFieldMeta };

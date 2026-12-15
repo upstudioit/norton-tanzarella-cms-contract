@@ -6,10 +6,39 @@ export const optionalMediaIdSchema = z.preprocess(
   z.string().uuid().optional(),
 )
 
+/**
+ * Allowed link targets for CMS hrefs: a site path with a single leading `/`
+ * (not `//` or `/\`, which browsers treat as another host), `#…`, `?…`,
+ * `http(s)://`, `mailto:` or `tel:`. Control characters and whitespace are refused
+ * because browsers strip tabs and newlines inside URLs (`/\t/evil` → `//evil`).
+ */
+const SAFE_HREF_PREFIX = /^(?:\/(?![/\\])|#|\?|https?:\/\/|mailto:|tel:)/i
+// eslint-disable-next-line no-control-regex
+const HREF_FORBIDDEN_CHARS = /[\u0000-\u0020\u007f]/
+
+export function isSafeHref(value: string): boolean {
+  return SAFE_HREF_PREFIX.test(value) && !HREF_FORBIDDEN_CHARS.test(value)
+}
+
+export const SAFE_HREF_MESSAGE =
+  'Link non valido: usa un percorso del sito (/…), #…, https://…, mailto: o tel:'
+
+/** Absolute URL limited to http(s): `.url()` alone also accepts `javascript:` and `data:`. */
+export function isHttpUrl(value: string): boolean {
+  try {
+    const { protocol } = new URL(value)
+    return protocol === 'https:' || protocol === 'http:'
+  } catch {
+    return false
+  }
+}
+
+export const HTTP_URL_MESSAGE = 'URL non valido: deve iniziare con https:// o http://'
+
 export const ctaLinkSchema = z
   .object({
     label: z.string().max(40).describe('Etichetta'),
-    to: z.string().max(200).describe('Destinazione'),
+    to: z.string().max(200).refine(isSafeHref, SAFE_HREF_MESSAGE).describe('Destinazione'),
   })
   .describe('Link CTA')
 

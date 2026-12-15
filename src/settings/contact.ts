@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { HTTP_URL_MESSAGE, SAFE_HREF_MESSAGE, isHttpUrl, isSafeHref } from '../sections/common.js'
 import {
   DEFAULT_OPENING_HOURS_IT,
   mergeOpeningHoursNotes,
@@ -72,6 +73,7 @@ export const organizationSchema = z
       .string()
       .url()
       .max(500)
+      .refine(isHttpUrl, HTTP_URL_MESSAGE)
       .optional()
       .describe('Link mappa (es. Google Maps). Se vuoto viene generato dalle coordinate.'),
     openingHours: z.array(openingHoursSchema).min(1).max(14).describe('Orari'),
@@ -95,6 +97,7 @@ export const contactFormSchema = z
     privacyPolicyUrl: z
       .string()
       .max(500)
+      .refine(isSafeHref, SAFE_HREF_MESSAGE)
       .optional()
       .describe('Link informativa privacy (es. /privacy-policy)'),
     marketingConsentEnabled: z.boolean().describe('Mostra consenso marketing (facoltativo)'),
